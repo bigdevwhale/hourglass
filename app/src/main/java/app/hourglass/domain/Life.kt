@@ -351,15 +351,15 @@ class Life(val seed: Long, val setup: Setup, val daily: Boolean = false) {
             return (0xFF shl 24) or (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
         }
         private fun jitter(c: Int, seed: Long): Int {
-            val d = (java.util.Random(seed).nextInt(13) - 6)
+            val d = (java.util.Random(seed).nextInt(19) - 9)
             fun ch(s: Int) = (((c shr s) and 255) + d).coerceIn(0, 255)
             return (0xFF shl 24) or (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
         }
 
-        const val GOLD = 0xFFDCB877.toInt()
-        const val ASH = 0xFF857C72.toInt()
-        const val ROSE = 0xFFD39A86.toInt()
-        const val PALE = 0xFFE6D3A8.toInt()
+        const val GOLD = 0xFFD9AA5C.toInt()
+        const val ASH = 0xFF7A7068.toInt()
+        const val ROSE = 0xFFC9826F.toInt()
+        const val PALE = 0xFFE4CB95.toInt()
 
         /** Golden for a healthy year, ashen for a risky one, rosy for a happy one, darker when ill and untreated. */
         fun yearColor(hr: Double, joy: Int, sick: Boolean, seed: Long): Int {

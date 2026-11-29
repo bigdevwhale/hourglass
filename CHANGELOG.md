@@ -6,6 +6,13 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.0.1] - 2026-11-29
+
+- Sand that looks like sand: grains, shade towards the glass, a funnel with a lit rim above and a soft cone of layered years below; a livelier stream.
+- Warmer, more distinct colours for the layers of years.
+
+<!-- tg skip -->
+
 ## [1.0.0] - 2026-11-29
 
 First release.

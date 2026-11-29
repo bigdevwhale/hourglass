@@ -17,6 +17,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageShader
+import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -120,34 +123,74 @@ private fun DrawScope.drawPainted(g: GlassArt, top: Float, strata: List<Int>, fl
     val gl = l.min(); val gr = r.max(); val gw = gr - gl
     val half = gw / 2 + 4
     drawPath(glass, Color(0x10FFFFFF))
+    val grain = if (mini) null else ShaderBrush(ImageShader(Grain.image, TileMode.Repeated, TileMode.Repeated))
+    // the sides of a round bulb are in shade: darker towards the glass, lit in the middle
+    val volume = Brush.horizontalGradient(
+        0f to Color(0x66140C04), 0.22f to Color(0x14140C04), 0.45f to Color(0x10FFF4D8), 0.62f to Color.Transparent,
+        0.85f to Color(0x24140C04), 1f to Color(0x70140C04), startX = gl, endX = gr,
+    )
     clipPath(glass) {
+        // sand above: a funnel-shaped surface with a lit rim, darker and denser towards the neck
         val a = min(top * perYear, upCum[neck] * 0.97f)
         if (a > 0.5f) {
             val ys = topY(a)
-            val dip = min(if (mini) 2f else 7f, (y[neck] - ys) * 0.3f)
-            val p = Path().apply {
-                moveTo(cx - half, ys); quadraticTo(cx, ys + 2 * dip, cx + half, ys)
-                lineTo(cx + half, y[neck] + 1); lineTo(cx - half, y[neck] + 1); close()
+            val dip = min(if (mini) 3f else half * 0.22f, (y[neck] - ys) * 0.55f)
+            val surface = Path().apply {
+                moveTo(cx - half, ys)
+                cubicTo(cx - half * 0.45f, ys + dip * 0.15f, cx - half * 0.12f, ys + dip, cx, ys + dip * 1.05f)
+                cubicTo(cx + half * 0.12f, ys + dip, cx + half * 0.45f, ys + dip * 0.15f, cx + half, ys)
             }
-            drawPath(p, Brush.verticalGradient(listOf(C.sand, C.sandDeep), ys, y[neck]))
+            val body = Path().apply { addPath(surface); lineTo(cx + half, y[neck] + 1); lineTo(cx - half, y[neck] + 1); close() }
+            drawPath(body, Brush.verticalGradient(listOf(Color(0xFFE6C88E), C.sand, C.sandDeep, Color(0xFF8F6A35)), ys, y[neck]))
+            grain?.let { drawPath(body, it) }
+            drawPath(body, volume)
+            if (!mini) drawPath(surface, Color(0x88FFF1CF), style = Stroke(width = 1.6f))
         }
-        val bump = min(if (mini) 2.5f else 7f, half * 0.08f)
+
+        // the lived years: each a layer of a cone-shaped pile, with a slightly uneven edge, oldest at the bottom
+        val peak = half * (if (mini) 0.10f else 0.16f)
+        val amp = if (mini) 0.2f else half * 0.007f
+        val bottom = y[n - 1] + 6
+        fun layer(yi: Float, seed: Int): Path = Path().apply {
+            val steps = if (mini) 16 else 48
+            for (k in 0..steps) {
+                val x = cx - half + 2 * half * k / steps
+                val d = kotlin.math.abs(x - cx) / half
+                val t0 = (1 - d).coerceIn(0f, 1f)
+                val cone = t0 * t0 * (3 - 2 * t0)
+                val wave = amp * (sin(x * 0.045f + seed * 1.37f) + 0.5f * sin(x * 0.09f + seed * 2.11f))
+                val yy = yi + peak * 0.3f - peak * 1.5f * cone + wave
+                if (k == 0) moveTo(x, yy) else lineTo(x, yy)
+            }
+            lineTo(cx + half, bottom); lineTo(cx - half, bottom); close()
+        }
         var pileTop = y[n - 1]
+        var top0: Path? = null
         for (i in strata.indices.reversed()) {
             val yi = botY(min((i + 1) * perYear, botCum[downN] * 0.985f))
-            if (i == strata.lastIndex) pileTop = yi - bump * 1.2f
-            val p = Path().apply {
-                moveTo(cx - half, yi + bump * 0.4f); quadraticTo(cx, yi - bump * 1.6f, cx + half, yi + bump * 0.4f)
-                lineTo(cx + half, y[n - 1] + 6); lineTo(cx - half, y[n - 1] + 6); close()
-            }
+            val p = layer(yi, i)
+            if (i == strata.lastIndex) { pileTop = yi + peak * 0.3f - peak * 1.5f; top0 = p }
             drawPath(p, Color(strata[i]))
         }
+        top0?.let { pile ->
+            grain?.let { drawPath(pile, it) }
+            drawPath(pile, volume)
+        }
+
+        // the stream: a thin falling thread with grains running down it, and a little splash on the pile
         if (flowing && top > 0.3f) {
             val nw = (r[neck] - l[neck]).coerceAtLeast(2f)
-            drawLine(C.sand.copy(alpha = 0.9f), Offset(cx, y[neck]), Offset(cx, pileTop), strokeWidth = (nw * 0.45f).coerceIn(1.4f, 4f))
-            for (k in 0 until 6) {
-                val f = (phase + k / 6f) % 1f
-                drawCircle(C.brassLight, radius = (nw * 0.3f).coerceIn(1f, 2.6f), center = Offset(cx + (if (k % 2 == 0) 0.6f else -0.6f), y[neck] + f * (pileTop - y[neck])))
+            val sw = (nw * 0.4f).coerceIn(1.2f, 3.4f)
+            drawLine(Brush.verticalGradient(listOf(Color(0xFFE6C88E), C.sand.copy(alpha = 0.75f)), y[neck], pileTop), Offset(cx, y[neck]), Offset(cx, pileTop), strokeWidth = sw)
+            for (k in 0 until 9) {
+                val f = (phase + k / 9f) % 1f
+                drawCircle(if (k % 3 == 0) Color(0xFFF3DDA8) else C.sandDeep, radius = sw * 0.45f,
+                    center = Offset(cx + (if (k % 2 == 0) 0.7f else -0.7f), y[neck] + f * (pileTop - y[neck])))
+            }
+            for (k in 0 until 5) {
+                val f = (phase * 1.7f + k / 5f) % 1f
+                val dx = (if (k % 2 == 0) 1 else -1) * (2f + k * 1.6f) * f * sw
+                drawCircle(Color(0xFFE6C88E).copy(alpha = 1 - f), radius = sw * 0.35f, center = Offset(cx + dx, pileTop - sw * 2 * sin(f * PI.toFloat())))
             }
         }
         // glass sheen: a soft band down the left and a thin one on the right
@@ -248,6 +291,25 @@ private fun DrawScope.drawHourglass(top: Float, strata: List<Int>, flowing: Bool
     val brush = Brush.verticalGradient(listOf(C.brassLight, C.brass, C.brassDeep))
     drawRoundRect(brush, Offset(cx - capW / 2, 0f), Size(capW, cap), CornerRadius(cap * 0.35f))
     drawRoundRect(brush, Offset(cx - capW / 2, h - cap), Size(capW, cap), CornerRadius(cap * 0.35f))
+}
+
+/** A tile of sand grains: dark and light specks laid over the sand colours. */
+object Grain {
+    val image: ImageBitmap by lazy {
+        val n = 96
+        val bmp = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ARGB_8888)
+        val r = java.util.Random(7)
+        for (yy in 0 until n) for (xx in 0 until n) {
+            val v = r.nextFloat()
+            val c = when {
+                v < 0.16f -> android.graphics.Color.argb(40 + r.nextInt(50), 40, 24, 8)
+                v < 0.26f -> android.graphics.Color.argb(40 + r.nextInt(60), 255, 244, 214)
+                else -> 0
+            }
+            bmp.setPixel(xx, yy, c)
+        }
+        bmp.asImageBitmap()
+    }
 }
 
 /** Freezes animation for screenshots. */
