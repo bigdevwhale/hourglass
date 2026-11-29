@@ -238,11 +238,11 @@ object Events {
             )),
         ev("wine", 28, 75, t("Бокал для сердца", "A glass for the heart"),
             t("В журнале пишут, что бокал красного вина в день полезен для сердца.", "A magazine says a glass of red a day is good for the heart."),
-            ok = { it.lv(F.ALCOHOL) <= 1 },
+            ok = { it.lv(F.ALCOHOL) <= 2 },
             ch = arrayOf(
                 Ch(t("Каждый вечер по бокалу", "A glass every evening"), joy = 3,
                     note = t("Новые обзоры пользы не находят. У тех, кто пьёт немного, риск не ниже, чем у непьющих.", "Newer reviews find no benefit: light drinkers fare no better than non-drinkers."),
-                    fx = { it.set(F.ALCOHOL, 2) }),
+                    fx = { it.set(F.ALCOHOL, 3) }),
                 Ch(t("Не верить журналам", "Don't trust magazines")),
             )),
         ev("phone", 16, 55, t("Ещё одно видео", "One more video"),
@@ -396,7 +396,7 @@ object Events {
         ev("pressure", 35, 110, t("Давление 160 на 100", "Blood pressure 160/100"),
             t("По утрам болит голова. Тонометр показывает 160 на 100.", "Morning headaches. The cuff reads 160 over 100."),
             dz = true, ok = { !it.has("pressure") },
-            w = { 1.0 + (if (it.lv(F.STRESS) == 0) 1 else 0) + (if (it.lv(F.WEIGHT) >= 3) 1 else 0) + (if (it.lv(F.ALCOHOL) >= 3) 1 else 0) },
+            w = { 1.0 + (if (it.lv(F.STRESS) == 0) 1 else 0) + (if (it.lv(F.WEIGHT) >= 3) 1 else 0) + (if (it.lv(F.ALCOHOL) >= 4) 1 else 0) },
             ch = arrayOf(
                 Ch(t("Таблетки каждый день", "Pills every day"), wp = 1, ep = t("не забывал{|а} про таблетки", "never forgot the pills"),
                     note = t("Лечение гипертонии снижает риск инсульта примерно на треть.", "Treating high blood pressure cuts stroke risk by about a third."),
@@ -426,7 +426,7 @@ object Events {
         ev("cancer", 42, 115, t("Находка на снимке", "A shadow on the scan"),
             t("Обследование нашло опухоль. Ранняя стадия, и врач говорит, что шансы хорошие.", "A scan finds a tumour. Early stage; the doctor says the odds are good."),
             dz = true, ok = { !it.has("cancer") },
-            w = { 1.0 + (if (it.lv(F.SMOKE) >= 3) 2 else 0) + (if (it.lv(F.ALCOHOL) >= 3) 1 else 0) + (if (it.lv(F.WEIGHT) >= 3) 1 else 0) },
+            w = { 1.0 + (if (it.lv(F.SMOKE) >= 3) 2 else 0) + (if (it.lv(F.ALCOHOL) >= 4) 1 else 0) + (if (it.lv(F.WEIGHT) >= 3) 1 else 0) },
             ch = arrayOf(
                 Ch(t("Лечиться", "Treat it"), joy = -12, ep = t("победил{|а} рак", "beat cancer"),
                     note = t("Опухоль, найденная на ранней стадии, излечима во много раз чаще, чем поздняя.", "Cancer caught early is many times more curable than late."),
@@ -435,7 +435,7 @@ object Events {
             )),
         ev("liver", 35, 110, t("Печень", "The liver"),
             t("Анализы плохие. Врач прямо говорит про цирроз.", "Bad results. The doctor says the word cirrhosis."),
-            dz = true, ok = { !it.has("liver") && it.lv(F.ALCOHOL) >= 3 }, w = { 3.0 },
+            dz = true, ok = { !it.has("liver") && it.lv(F.ALCOHOL) >= 4 }, w = { 3.0 },
             ch = arrayOf(
                 Ch(t("Бросить пить", "Stop drinking"), wp = 2, ep = t("бросил{|а} пить", "gave up drinking"),
                     note = t("Если вовремя бросить пить, печень во многом восстанавливается.", "Stopped in time, the liver recovers to a large degree."),

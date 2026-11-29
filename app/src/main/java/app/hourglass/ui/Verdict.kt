@@ -148,7 +148,7 @@ fun who(s: Setup) = (if (s.female) tr("Женщина", "Woman") else tr("Муж
 fun Chip(f: Int, level: Int, d: Double, female: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
     val color = if (d >= 0.05) C.sage else if (d <= -0.05) C.rose else C.text2
     Row(
-        modifier.clip(RoundedCornerShape(10.dp)).background(C.panel.copy(alpha = 0.8f)).border(1.dp, C.line, RoundedCornerShape(10.dp))
+        modifier.leather(corner = 10.dp)
             .clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

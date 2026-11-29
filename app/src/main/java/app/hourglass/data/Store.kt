@@ -70,6 +70,8 @@ class Store(private val app: Context?, private val scope: CoroutineScope) {
     var dailyDay = -1L
     var dailyBest = Double.NaN
     var lives = 0
+    /** How fast the years run in the game: 0 slow, 1 normal, 2 fast. */
+    var speed = 1
 
     fun load() {
         val o = runCatching { JSONObject(file!!.readText()) }.getOrNull() ?: return
@@ -79,6 +81,7 @@ class Store(private val app: Context?, private val scope: CoroutineScope) {
         o.optJSONArray("medals")?.let { a -> for (i in 0 until a.length()) medals += a.getString(i) }
         dailyDay = o.optLong("dailyDay", -1); dailyBest = o.optDouble("dailyBest", Double.NaN)
         lives = o.optInt("lives", shelf.size)
+        speed = o.optInt("speed", 1)
         rev++
     }
 
@@ -90,6 +93,7 @@ class Store(private val app: Context?, private val scope: CoroutineScope) {
         put("medals", JSONArray(medals.toList()))
         put("dailyDay", dailyDay); if (!dailyBest.isNaN()) put("dailyBest", dailyBest)
         put("lives", lives)
+        put("speed", speed)
     }
 
     /** After any change: redraw and save soon. */
@@ -111,6 +115,12 @@ class Store(private val app: Context?, private val scope: CoroutineScope) {
                 if (!tmp.renameTo(f)) f.writeText(text)
             }
         }
+    }
+
+    /** Clears the shelf, the medals and the life in progress; your answers stay. */
+    fun wipe() {
+        shelf.clear(); medals.clear(); life = null; lives = 0; dailyBest = Double.NaN
+        touch()
     }
 
     fun start(setup: Setup, seed: Long = System.nanoTime() xor 0x5DEECE66DL, daily: Boolean = false): Life {

@@ -16,6 +16,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -38,13 +45,117 @@ fun Hourglass(top: Float, strata: List<Int>, flowing: Boolean, modifier: Modifie
         val tr = rememberInfiniteTransition(label = "stream")
         tr.animateFloat(0f, 1f, infiniteRepeatable(tween(700, easing = LinearEasing)), label = "phase").value
     } else 0f
-    Canvas(modifier) { drawHourglass(shown.coerceAtLeast(0f), strata, flowing, phase) }
+    val ctx = LocalContext.current
+    val g = remember { GlassArt.get(ctx) }
+    Canvas(modifier) {
+        if (g != null) drawPainted(g, shown.coerceAtLeast(0f), strata, flowing, phase)
+        else drawHourglass(shown.coerceAtLeast(0f), strata, flowing, phase)
+    }
 }
 
 /** A small still hourglass for the shelf. */
 @Composable
 fun MiniGlass(top: Float, strata: List<Int>, modifier: Modifier = Modifier) {
-    Canvas(modifier) { drawHourglass(top, strata, false, 0f, mini = true) }
+    val ctx = LocalContext.current
+    val g = remember { GlassArt.get(ctx) }
+    Canvas(modifier) { if (g != null) drawPainted(g, top, strata, false, 0f, mini = true) else drawHourglass(top, strata, false, 0f, mini = true) }
+}
+
+/** The Codex-painted frame (glass cut out) and the glass profile measured from it by tools/pack_art.py. */
+class GlassArt(val frame: ImageBitmap, val aspect: Float, val neck: Int, val ys: FloatArray, val ls: FloatArray, val rs: FloatArray) {
+    companion object {
+        @Volatile private var cached: GlassArt? = null
+        @Volatile private var tried = false
+        fun get(ctx: android.content.Context): GlassArt? = synchronized(this) {
+            if (!tried) {
+                tried = true
+                cached = runCatching {
+                    val o = org.json.JSONObject(ctx.assets.open("art/glass.json").bufferedReader().readText())
+                    val rows = o.getJSONArray("rows")
+                    val n = rows.length()
+                    val ys = FloatArray(n); val ls = FloatArray(n); val rs = FloatArray(n)
+                    for (i in 0 until n) rows.getJSONArray(i).let { ys[i] = it.getDouble(0).toFloat(); ls[i] = it.getDouble(1).toFloat(); rs[i] = it.getDouble(2).toFloat() }
+                    val bmp = ctx.assets.open("art/glass_frame.webp").use { android.graphics.BitmapFactory.decodeStream(it) }.asImageBitmap()
+                    GlassArt(bmp, o.getDouble("aspect").toFloat(), o.getInt("neck"), ys, ls, rs)
+                }.getOrNull()
+            }
+            cached
+        }
+    }
+}
+
+private fun DrawScope.drawPainted(g: GlassArt, top: Float, strata: List<Int>, flowing: Boolean, phase: Float, mini: Boolean = false) {
+    // fit the picture into the canvas
+    val boxAspect = size.width / size.height
+    val w: Float; val h: Float
+    if (boxAspect > g.aspect) { h = size.height; w = h * g.aspect } else { w = size.width; h = w / g.aspect }
+    val ox = (size.width - w) / 2; val oy = (size.height - h) / 2
+    val n = g.ys.size
+    val y = FloatArray(n) { oy + g.ys[it] * h }
+    val l = FloatArray(n) { ox + g.ls[it] * w }
+    val r = FloatArray(n) { ox + g.rs[it] * w }
+    val rowH = if (n > 1) (y[n - 1] - y[0]) / (n - 1) else 1f
+    val neck = g.neck
+    val cx = (l[neck] + r[neck]) / 2
+    // area of the rows, gathered from the neck up (top bulb) and from the bottom up (bottom bulb)
+    val upCum = FloatArray(neck + 1)
+    for (k in 1..neck) upCum[k] = upCum[k - 1] + (r[neck - k + 1] - l[neck - k + 1]) * rowH
+    val downN = n - 1 - neck
+    val botCum = FloatArray(downN + 1)
+    for (k in 1..downN) botCum[k] = botCum[k - 1] + (r[n - k] - l[n - k]) * rowH
+    val total = min(upCum[neck], botCum[downN])
+    val perYear = total * 0.95f / CAPACITY
+    fun topY(a: Float): Float { var k = 0; while (k < neck && upCum[k] < a) k++; return y[neck - k] }
+    fun botY(a: Float): Float { var k = 0; while (k < downN && botCum[k] < a) k++; return y[n - 1 - k] }
+
+    val glass = Path().apply {
+        moveTo(l[0], y[0])
+        var i = 0
+        while (i < n) { lineTo(l[i], y[i]); i += 2 }
+        lineTo(l[n - 1], y[n - 1]); lineTo(r[n - 1], y[n - 1])
+        i = n - 1
+        while (i >= 0) { lineTo(r[i], y[i]); i -= 2 }
+        lineTo(r[0], y[0]); close()
+    }
+    val gl = l.min(); val gr = r.max(); val gw = gr - gl
+    val half = gw / 2 + 4
+    drawPath(glass, Color(0x10FFFFFF))
+    clipPath(glass) {
+        val a = min(top * perYear, upCum[neck] * 0.97f)
+        if (a > 0.5f) {
+            val ys = topY(a)
+            val dip = min(if (mini) 2f else 7f, (y[neck] - ys) * 0.3f)
+            val p = Path().apply {
+                moveTo(cx - half, ys); quadraticTo(cx, ys + 2 * dip, cx + half, ys)
+                lineTo(cx + half, y[neck] + 1); lineTo(cx - half, y[neck] + 1); close()
+            }
+            drawPath(p, Brush.verticalGradient(listOf(C.sand, C.sandDeep), ys, y[neck]))
+        }
+        val bump = min(if (mini) 2.5f else 7f, half * 0.08f)
+        var pileTop = y[n - 1]
+        for (i in strata.indices.reversed()) {
+            val yi = botY(min((i + 1) * perYear, botCum[downN] * 0.985f))
+            if (i == strata.lastIndex) pileTop = yi - bump * 1.2f
+            val p = Path().apply {
+                moveTo(cx - half, yi + bump * 0.4f); quadraticTo(cx, yi - bump * 1.6f, cx + half, yi + bump * 0.4f)
+                lineTo(cx + half, y[n - 1] + 6); lineTo(cx - half, y[n - 1] + 6); close()
+            }
+            drawPath(p, Color(strata[i]))
+        }
+        if (flowing && top > 0.3f) {
+            val nw = (r[neck] - l[neck]).coerceAtLeast(2f)
+            drawLine(C.sand.copy(alpha = 0.9f), Offset(cx, y[neck]), Offset(cx, pileTop), strokeWidth = (nw * 0.45f).coerceIn(1.4f, 4f))
+            for (k in 0 until 6) {
+                val f = (phase + k / 6f) % 1f
+                drawCircle(C.brassLight, radius = (nw * 0.3f).coerceIn(1f, 2.6f), center = Offset(cx + (if (k % 2 == 0) 0.6f else -0.6f), y[neck] + f * (pileTop - y[neck])))
+            }
+        }
+        // glass sheen: a soft band down the left and a thin one on the right
+        drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color(0x22FFFFFF), Color.Transparent), gl + gw * 0.08f, gl + gw * 0.3f), Offset(gl + gw * 0.08f, y[0]), Size(gw * 0.22f, y[n - 1] - y[0]))
+        drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color(0x14FFFFFF), Color.Transparent), gl + gw * 0.78f, gl + gw * 0.86f), Offset(gl + gw * 0.78f, y[0]), Size(gw * 0.08f, y[n - 1] - y[0]))
+    }
+    drawPath(glass, Color(0x40FFFFFF), style = Stroke(width = if (mini) 0.8f else 1.4f))
+    drawImage(g.frame, dstOffset = IntOffset(ox.toInt(), oy.toInt()), dstSize = IntSize(w.toInt(), h.toInt()), filterQuality = FilterQuality.High)
 }
 
 private fun DrawScope.drawHourglass(top: Float, strata: List<Int>, flowing: Boolean, phase: Float, mini: Boolean = false) {

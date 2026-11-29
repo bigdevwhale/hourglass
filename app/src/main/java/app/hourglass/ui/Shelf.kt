@@ -100,7 +100,7 @@ fun PresetsScreen(store: Store) {
         LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(list, key = { it.first.id }) { (p, e) ->
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.panel.copy(alpha = 0.8f))
+                    Modifier.fillMaxWidth().leather()
                         .clickable { Ui.go(Screen.Verdict(p.setup, Kind.PRESET, p.id)) }.padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

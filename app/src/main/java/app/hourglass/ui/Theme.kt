@@ -12,59 +12,67 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import app.hourglass.R
 
-/** A desk at night under a lamp: dark walnut, warm brass, sand and cream paper. Always dark, never pure white. */
+/**
+ * A study at night under a lamp: walnut and book leather, worn brass, cream paper and the engraver's sepia ink.
+ * Gains are verdigris, losses oxblood. Always dark, never pure white.
+ */
 object C {
-    val bg = Color(0xFF16181E)
-    val bg2 = Color(0xFF1E2129)
-    val lamp = Color(0xFF3A3128)
-    val panel = Color(0xFF23262F)
-    val line = Color(0xFF3A3D47)
-    val text = Color(0xFFECE4D4)
-    val text2 = Color(0xFFA9A193)
-    val faint = Color(0xFF6F6A62)
+    val bg = Color(0xFF15120F)
+    val bg2 = Color(0xFF211A15)
+    val panel = Color(0xFF2A211B)
+    val line = Color(0xFF4A3B2E)
+    val text = Color(0xFFF0E6D2)
+    val text2 = Color(0xFFB7A68C)
+    val faint = Color(0xFF7A6B58)
     val brass = Color(0xFFB8935A)
-    val brassLight = Color(0xFFE2C891)
-    val brassDeep = Color(0xFF7E6136)
-    val sand = Color(0xFFD8B675)
-    val sandDeep = Color(0xFFB8924F)
+    val brassLight = Color(0xFFE6CB92)
+    val brassDeep = Color(0xFF6E5230)
+    val sand = Color(0xFFDDB97A)
+    val sandDeep = Color(0xFFB98F4E)
     val paper = Color(0xFFEFE5D0)
-    val paper2 = Color(0xFFE2D4B6)
-    val ink = Color(0xFF2B251E)
-    val ink2 = Color(0xFF6E6354)
-    val sage = Color(0xFF9DB48F)
-    val sageInk = Color(0xFF4F6B45)
-    val rose = Color(0xFFD69A88)
-    val roseInk = Color(0xFF9A4F3E)
+    val paper2 = Color(0xFFE3D3B3)
+    val ink = Color(0xFF2E2318)
+    val ink2 = Color(0xFF6E5B45)
+    /** Gains: verdigris on dark, a deep green on paper. */
+    val sage = Color(0xFF8FB6A0)
+    val sageInk = Color(0xFF3D6A55)
+    /** Losses: old rose on dark, oxblood on paper. */
+    val rose = Color(0xFFD9927C)
+    val roseInk = Color(0xFF8E3528)
     val glass = Color(0x59FFFFFF)
 }
 
+/** Prata, a Didone, for titles and the big numbers. */
+val Display = FontFamily(Font(R.font.prata, FontWeight.Normal))
+/** Old Standard, the face of old Russian books, for everything printed on paper. */
 val Serif = FontFamily(
-    Font(R.font.lora_regular, FontWeight.Normal),
-    Font(R.font.lora_medium, FontWeight.Medium),
-    Font(R.font.lora_italic, FontWeight.Normal, FontStyle.Italic),
+    Font(R.font.oldstandard_regular, FontWeight.Normal),
+    Font(R.font.oldstandard_bold, FontWeight.Bold),
+    Font(R.font.oldstandard_italic, FontWeight.Normal, FontStyle.Italic),
 )
+/** Alegreya Sans, warm and humanist, for the interface. */
 val Sans = FontFamily(
-    Font(R.font.inter_regular, FontWeight.Normal),
-    Font(R.font.inter_medium, FontWeight.Medium),
-    Font(R.font.inter_semibold, FontWeight.SemiBold),
+    Font(R.font.sans_regular, FontWeight.Normal),
+    Font(R.font.sans_medium, FontWeight.Medium),
+    Font(R.font.sans_bold, FontWeight.Bold),
 )
 
 object T {
-    val huge = TextStyle(fontFamily = Serif, fontWeight = FontWeight.Normal, fontSize = 68.sp, lineHeight = 70.sp, color = C.text)
-    val big = TextStyle(fontFamily = Serif, fontWeight = FontWeight.Normal, fontSize = 40.sp, lineHeight = 44.sp, color = C.text)
-    val title = TextStyle(fontFamily = Serif, fontWeight = FontWeight.Medium, fontSize = 27.sp, lineHeight = 33.sp, color = C.text)
-    val h3 = TextStyle(fontFamily = Serif, fontWeight = FontWeight.Medium, fontSize = 21.sp, lineHeight = 26.sp, color = C.text)
-    val body = TextStyle(fontFamily = Sans, fontSize = 15.sp, lineHeight = 21.sp, color = C.text)
-    val bodyM = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 15.sp, lineHeight = 21.sp, color = C.text)
-    val small = TextStyle(fontFamily = Sans, fontSize = 13.sp, lineHeight = 18.sp, color = C.text2)
-    val tiny = TextStyle(fontFamily = Sans, fontSize = 11.5.sp, lineHeight = 15.sp, color = C.text2)
-    val caps = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 11.sp, letterSpacing = 2.2.sp, color = C.text2)
-    val btn = TextStyle(fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, letterSpacing = 0.2.sp)
-    /** Paper cards: ink on cream. */
-    val paperTitle = TextStyle(fontFamily = Serif, fontWeight = FontWeight.Medium, fontSize = 21.sp, lineHeight = 26.sp, color = C.ink)
-    val paperBody = TextStyle(fontFamily = Serif, fontSize = 16.sp, lineHeight = 22.sp, color = C.ink)
-    val paperSmall = TextStyle(fontFamily = Sans, fontSize = 13.sp, lineHeight = 18.sp, color = C.ink2)
-    val note = TextStyle(fontFamily = Serif, fontStyle = FontStyle.Italic, fontSize = 15.sp, lineHeight = 21.sp, color = C.ink)
+    val huge = TextStyle(fontFamily = Display, fontSize = 70.sp, lineHeight = 74.sp, color = C.text)
+    val big = TextStyle(fontFamily = Display, fontSize = 40.sp, lineHeight = 46.sp, color = C.text)
+    val title = TextStyle(fontFamily = Display, fontSize = 26.sp, lineHeight = 32.sp, color = C.text)
+    val h3 = TextStyle(fontFamily = Display, fontSize = 20.sp, lineHeight = 26.sp, color = C.text)
+    val body = TextStyle(fontFamily = Sans, fontSize = 16.sp, lineHeight = 22.sp, color = C.text)
+    val bodyM = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 16.sp, lineHeight = 22.sp, color = C.text)
+    val small = TextStyle(fontFamily = Sans, fontSize = 14.sp, lineHeight = 19.sp, color = C.text2)
+    val tiny = TextStyle(fontFamily = Sans, fontSize = 12.5.sp, lineHeight = 16.sp, color = C.text2)
+    val caps = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 11.5.sp, letterSpacing = 2.4.sp, color = C.text2)
+    val btn = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Bold, fontSize = 16.5.sp, letterSpacing = 0.4.sp)
+    /** Paper cards: sepia ink on cream, set in Old Standard. */
+    val paperTitle = TextStyle(fontFamily = Display, fontSize = 21.sp, lineHeight = 27.sp, color = C.ink)
+    val paperBody = TextStyle(fontFamily = Serif, fontSize = 17.sp, lineHeight = 23.sp, color = C.ink)
+    val paperSmall = TextStyle(fontFamily = Sans, fontSize = 13.5.sp, lineHeight = 18.sp, color = C.ink2)
+    val note = TextStyle(fontFamily = Serif, fontStyle = FontStyle.Italic, fontSize = 16.sp, lineHeight = 22.sp, color = C.ink)
 }
 
 @Composable

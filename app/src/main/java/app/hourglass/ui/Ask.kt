@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import app.hourglass.data.Store
 import app.hourglass.domain.Countries
 import app.hourglass.domain.F
+import app.hourglass.domain.Food
 import app.hourglass.domain.Life
 import app.hourglass.domain.Model
 import app.hourglass.domain.gx
@@ -125,6 +126,23 @@ fun Ask(store: Store) {
                 Question(tr("В какой стране вы живёте?", "Which country do you live in?"), tr("Страна задаёт среднюю продолжительность жизни.", "The country sets the average lifespan."))
                 CountryPicker(Modifier.weight(1f)) { code -> pickLater { Ui.cc = code } }
             }
+            3 + F.DIET -> {
+                Question(tr("Что из этого вы едите обычно?", "Which of these do you usually eat?"), tr("Отметьте всё, что подходит. Уровень питания посчитается сам.", "Tick everything that fits. Your diet level is worked out from it."))
+                Column(Modifier.weight(1f)) {
+                    for (item in Food.items) Check(item.label.s(female), item.id in Ui.food, item.points > 0) {
+                        Ui.food = if (item.id in Ui.food) Ui.food - item.id else Ui.food + item.id
+                        Ui.tgt = Ui.tgt.copyOf().also { it[F.DIET] = Food.level(Ui.food) }
+                    }
+                }
+                val lv = Food.level(Ui.food)
+                Text(tr("Получается: ", "That makes: ") + F.all[F.DIET].levels[lv].label.s(female), style = T.small.copy(color = C.brassLight))
+                Spacer(Modifier.height(8.dp))
+                Btn(tr("Дальше", "Next"), Modifier.fillMaxWidth()) {
+                    Ui.tgt = Ui.tgt.copyOf().also { it[F.DIET] = lv }
+                    next()
+                }
+                Spacer(Modifier.height(8.dp))
+            }
             else -> {
                 val fi = step - 3
                 val f = F.all[fi]
@@ -154,9 +172,7 @@ fun Option(text: String, selected: Boolean, icon: Ic? = null, onClick: () -> Uni
             .fillMaxWidth()
             .padding(bottom = 8.dp)
             .heightIn(min = 52.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (selected) C.brass.copy(alpha = 0.22f) else C.panel.copy(alpha = 0.75f))
-            .border(1.dp, if (selected) C.brassLight else C.line, RoundedCornerShape(12.dp))
+            .leather(selected)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -179,7 +195,7 @@ private fun CountryPicker(modifier: Modifier, onPick: (String) -> Unit) {
     val list = remember(q) { Countries.sorted().filter { q.isBlank() || it.ru.contains(q, true) || it.en.contains(q, true) } }
     Column(modifier) {
         Box(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(C.panel).border(1.dp, C.line, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 13.dp),
+            Modifier.fillMaxWidth().leather().padding(horizontal = 14.dp, vertical = 11.dp),
         ) {
             if (q.isEmpty()) Text(tr("Поиск страны", "Search a country"), style = T.body.copy(color = C.faint))
             BasicTextField(q, { q = it }, textStyle = T.body, singleLine = true, cursorBrush = SolidColor(C.brassLight), modifier = Modifier.fillMaxWidth())
@@ -199,5 +215,24 @@ private fun CountryPicker(modifier: Modifier, onPick: (String) -> Unit) {
                 }
             }
         }
+    }
+}
+
+/** A tick box row for the food checklist; good things get a green mark, the rest a red one. */
+@Composable
+private fun Check(text: String, on: Boolean, good: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 5.dp).heightIn(min = 42.dp).leather(on, 10.dp)
+            .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(20.dp).clip(RoundedCornerShape(5.dp)).border(1.5.dp, if (on) C.brassLight else C.faint, RoundedCornerShape(5.dp))
+                .background(if (on) C.brass else androidx.compose.ui.graphics.Color.Transparent),
+            contentAlignment = Alignment.Center,
+        ) { if (on) Text("✓", style = T.small.copy(color = C.ink)) }
+        Spacer(Modifier.width(12.dp))
+        Text(text, style = T.bodyM, modifier = Modifier.weight(1f))
+        Box(Modifier.size(7.dp).clip(CircleShape).background(if (good) C.sage else C.rose))
     }
 }

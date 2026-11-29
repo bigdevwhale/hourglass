@@ -132,6 +132,24 @@ for k, s in PEOPLE.items():
 for k, s in MEDALS.items():
     JOBS["medal_" + k] = MEDAL.format(look=LOOK, s=s)
 
+# The hourglass itself: the app pours its own sand into the glass, so the inside of the glass is flat magenta
+# (cut out as a mask) and the background flat green (cut away).
+GLASS = HEAD + """Image: a beautiful antique hourglass for a calm game, portrait 2:3. The hourglass stands upright, seen EXACTLY from the front at eye level, perfectly left-right symmetric, centred, filling about 92% of the image height with a small even margin.
+Design: {design}
+The glass is two classic smooth bulbs joined by a very narrow neck exactly in the middle of the height, the bulbs wide and rounded.
+CRITICAL for the game: the glass is EMPTY – no sand at all. The WHOLE inside of the glass (both bulbs and the neck) is filled with ONE perfectly flat, uniform pure magenta colour (#FF00FF): no shading, no gradient, no reflections, no highlights, no texture inside it. The glass outline is a thin clean edge. Nothing (no posts, no frame parts) passes in front of the glass.
+The background around the hourglass is ONE perfectly flat, uniform pure green (#00FF00), no shadow, no floor, no gradient.
+Style: a realistic, finely painted vintage object with believable warm light from the upper left, like a real antique, not a generated picture; muted, restrained colours.
+No text, no letters, no numbers, no signature."""
+JOBS["glass_a"] = GLASS.format(design="two thick round caps of dark carved walnut wood with thin brass rims at the top and bottom, joined by three slim turned walnut columns with brass rings (one column on the left, one on the right, the third hidden behind the glass).")
+JOBS["glass_b"] = GLASS.format(design="an ornate old brass frame: round brass caps with fine engraved bands and small ball feet at the bottom, and two slim twisted brass columns on the left and right.")
+
+TEX = HEAD + """Image: a seamless-looking flat texture, square 1:1, seen straight on, evenly lit, filling the whole image edge to edge, no objects, no vignette, no frame, no text.
+Texture: {t}"""
+JOBS["tex_paper"] = TEX.format(t="old warm cream paper (around #EFE5D0) with very faint fibres and the slightest uneven tone, almost plain, no stains, no folds.")
+JOBS["tex_brass"] = TEX.format(t="softly brushed warm antique brass metal with fine horizontal brushing lines and a gentle patina, mid tone around #B8935A, no scratches, no rivets.")
+JOBS["tex_leather"] = TEX.format(t="smooth dark book-binding leather, deep warm brown-black (around #241C17), with a very fine natural grain, evenly lit, very low contrast.")
+
 
 def image_of(output):
     m = re.search(r"session id:\s*([0-9a-f-]+)", output)

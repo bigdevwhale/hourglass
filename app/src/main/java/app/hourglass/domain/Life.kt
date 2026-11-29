@@ -7,15 +7,17 @@ import kotlin.math.ln
 import kotlin.math.pow
 
 /** Who you start as: the answers of the questionnaire, or a ready-made life. */
-class Setup(val female: Boolean, val age: Int, val cc: String, val tgt: IntArray, val name: String = "") {
+class Setup(val female: Boolean, val age: Int, val cc: String, val tgt: IntArray, val name: String = "", val food: Set<String> = emptySet()) {
     fun projection() = Model.project(age, female, cc, tgt)
 
     fun toJson() = JSONObject().put("f", female).put("a", age).put("cc", cc).put("t", JSONArray(tgt.toList())).put("n", name)
+        .put("food", JSONArray(food.toList()))
 
     companion object {
         fun of(o: JSONObject) = Setup(
             o.getBoolean("f"), o.getInt("a"), o.getString("cc"),
             o.getJSONArray("t").let { a -> IntArray(a.length()) { a.getInt(it) } }, o.optString("n"),
+            o.optJSONArray("food")?.let { a -> List(a.length()) { a.getString(it) }.toSet() } ?: emptySet(),
         )
     }
 }
@@ -294,7 +296,7 @@ class Life(val seed: Long, val setup: Setup, val daily: Boolean = false) {
         const val MAX_WP = 6
         val BASE_YEAR = java.time.LocalDate.now().year
         /** Average answers for anything left unanswered. */
-        val DEFAULT = intArrayOf(1, 1, 1, 1, 2, 2, 1, 1, 1)
+        val DEFAULT = intArrayOf(1, 2, 1, 1, 2, 2, 1, 1, 1)
 
         fun of(o: JSONObject): Life {
             val l = Life(o.getLong("seed"), Setup.of(o.getJSONObject("setup")), o.optBoolean("daily"))
@@ -325,7 +327,7 @@ class Life(val seed: Long, val setup: Setup, val daily: Boolean = false) {
                     (if ("heart" in conds) 0.8 else 0.0) + (if ("pressure" in conds) 0.3 else 0.0) + (if ("diabetes" in conds) 0.3 else 0.0),
                 "cancer" to 0.3 + (eff[F.ALCOHOL] - 1) * 0.6 + (eff[F.WEIGHT] - 1) * 0.5 + (if ("cancer" in conds) 0.8 else 0.0),
                 "lungs" to (if (tgt[F.SMOKE] >= 2) (eff[F.SMOKE] - 1) * 1.2 else 0.0) + (if ("copd" in conds) 0.8 else 0.0),
-                "liver" to (if (tgt[F.ALCOHOL] >= 3) (eff[F.ALCOHOL] - 1) * 1.2 else 0.0) + (if ("liver" in conds) 0.9 else 0.0),
+                "liver" to (if (tgt[F.ALCOHOL] >= 4) (eff[F.ALCOHOL] - 1) * 1.2 else 0.0) + (if ("liver" in conds) 0.9 else 0.0),
                 "accident" to accident * 3,
                 "old" to if (age >= 86) (age - 84) / 6.0 else 0.0,
             )
@@ -393,17 +395,17 @@ object Presets {
 
     val all get() = listOf(
         p("andrey", "Андрей", "Andrey", "42 года, Россия. Пачка в день, пиво по пятницам, диван.", "42, Russia. A pack a day, Friday beers, the sofa.",
-            false, 42, "RU", 4, 3, 0, 1, 3, 1, 1, 0, 1),
+            false, 42, "RU", 4, 4, 0, 1, 3, 1, 1, 0, 1),
         p("hanako", "Ханако", "Hanako", "30 лет, Япония. Работа до ночи, сон по пять часов.", "30, Japan. Work till late, five hours of sleep.",
             true, 30, "JP", 0, 1, 1, 2, 1, 0, 1, 0, 0),
         p("jake", "Джейк", "Jake", "25 лет, США. Фастфуд, мотоцикл и никакого спорта.", "25, USA. Fast food, a motorbike and no exercise.",
-            false, 25, "US", 0, 3, 0, 0, 3, 1, 2, 1, 2),
+            false, 25, "US", 0, 4, 0, 0, 3, 1, 2, 1, 2),
         p("marta", "Марта", "Marta", "65 лет, Германия. Овдовела, живёт одна.", "65, Germany. Widowed, lives alone.",
             true, 65, "DE", 1, 1, 1, 1, 2, 2, 0, 1, 0),
         p("aigul", "Айгуль", "Aigul", "19 лет, Казахстан. Студентка, вся жизнь впереди.", "19, Kazakhstan. A student with her whole life ahead.",
             true, 19, "KZ", 0, 1, 1, 1, 1, 1, 2, 1, 1),
         p("luca", "Лука", "Luca", "50 лет, Италия. Паста, вино, сигареты и большая семья.", "50, Italy. Pasta, wine, cigarettes and a big family.",
-            false, 50, "IT", 3, 2, 1, 3, 2, 2, 2, 1, 1),
+            false, 50, "IT", 3, 3, 1, 3, 2, 2, 2, 1, 1),
         p("olu", "Олу", "Olu", "28 лет, Нигерия. Спорт, семья и короткая статистика.", "28, Nigeria. Sport, family and short statistics.",
             false, 28, "NG", 0, 1, 3, 2, 1, 2, 2, 1, 1),
     )

@@ -30,7 +30,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import app.hourglass.currentLanguage
 import app.hourglass.data.Store
 import app.hourglass.domain.Countries
 import app.hourglass.domain.Events
@@ -43,7 +42,6 @@ import app.hourglass.domain.gx
 import app.hourglass.domain.signed
 import app.hourglass.domain.tr
 import app.hourglass.domain.years
-import app.hourglass.setLanguage
 
 @Composable
 fun BoxScope.Panels(store: Store) {
@@ -202,18 +200,6 @@ private fun About() {
                     "This is a game on average figures, not a medical forecast. Genes, illness and chance are different for everyone."),
             style = T.body.copy(color = C.text2),
         )
-        Spacer(Modifier.height(14.dp))
-        Text(tr("Язык", "Language"), style = T.caps)
-        Spacer(Modifier.height(6.dp))
-        val cur = currentLanguage()
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for ((tag, name) in listOf("" to tr("Как в системе", "System"), "ru" to "Русский", "en" to "English")) {
-                Box(
-                    Modifier.clip(RoundedCornerShape(10.dp)).background(if (cur == tag) C.brass.copy(alpha = 0.3f) else C.panel)
-                        .clickable { setLanguage(tag) }.padding(horizontal = 14.dp, vertical = 10.dp),
-                ) { Text(name, style = T.small.copy(color = C.text)) }
-            }
-        }
         Spacer(Modifier.height(10.dp))
     }
 }

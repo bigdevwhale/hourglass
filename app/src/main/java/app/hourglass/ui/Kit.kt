@@ -53,6 +53,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.hourglass.domain.Life
@@ -77,33 +82,79 @@ fun ArtImage(path: String, modifier: Modifier = Modifier, scale: ContentScale = 
 
 // ——— buttons ———
 
+// ——— materials: Codex textures cropped (not stretched) to the shape ———
+
+@Composable
+fun tex(name: String): ImageBitmap? {
+    val ctx = LocalContext.current
+    return remember(name) { Art.load(ctx, "tex/$name") }
+}
+
+/** Paints [img] under the content, cropped to the element's proportions. */
+fun Modifier.texture(img: ImageBitmap?, alpha: Float = 1f) = drawBehind {
+    if (img == null || size.width <= 0f || size.height <= 0f) return@drawBehind
+    val k = size.width / size.height
+    val sw: Int; val sh: Int
+    if (k >= 1) { sw = img.width; sh = (img.width / k).toInt().coerceIn(1, img.height) } else { sh = img.height; sw = (img.height * k).toInt().coerceIn(1, img.width) }
+    drawImage(img, srcOffset = IntOffset(0, 0), srcSize = IntSize(sw, sh), dstSize = IntSize(size.width.toInt(), size.height.toInt()), alpha = alpha)
+}
+
+/** A thin bevel: light along the top, shade along the bottom. */
+private fun Modifier.bevel(light: Color, dark: Color, r: Float) = drawWithContent {
+    drawContent()
+    drawLine(light, Offset(r, 1.2f), Offset(size.width - r, 1.2f), strokeWidth = 2f)
+    drawLine(dark, Offset(r, size.height - 1.2f), Offset(size.width - r, size.height - 1.2f), strokeWidth = 2.5f)
+}
+
+/** Dark book leather with a double brass rule: blocks, options, panels. */
+@Composable
+fun Modifier.leather(selected: Boolean = false, corner: Dp = 12.dp): Modifier {
+    val img = tex("leather")
+    val shape = RoundedCornerShape(corner)
+    return this
+        .clip(shape)
+        .background(C.panel)
+        .texture(img, 0.9f)
+        .then(if (selected) Modifier.background(C.brass.copy(alpha = 0.16f)) else Modifier)
+        .border(1.dp, if (selected) C.brassLight else C.brass.copy(alpha = 0.5f), shape)
+        .padding(3.dp)
+        .border(0.6.dp, C.brass.copy(alpha = if (selected) 0.5f else 0.18f), RoundedCornerShape(corner - 3.dp))
+}
+
+/** The main button: a brushed brass plaque with engraved lettering. */
 @Composable
 fun Btn(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, sub: String? = null, onClick: () -> Unit) {
+    val img = tex("brass")
+    val shape = RoundedCornerShape(10.dp)
     Column(
         modifier
-            .heightIn(min = 52.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(Brush.verticalGradient(listOf(C.brassLight, C.brass)))
+            .heightIn(min = 54.dp)
             .alpha(if (enabled) 1f else 0.45f)
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(C.brassLight, C.brass, C.brassDeep)))
+            .texture(img, 0.55f)
+            .background(Brush.verticalGradient(listOf(Color(0x33FFF3D6), Color.Transparent, Color(0x332A1A08))))
+            .bevel(Color(0x88FFF1CF), Color(0x884A3315), 12f)
+            .border(1.dp, C.brassDeep, shape)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 10.dp),
+            .padding(horizontal = 18.dp, vertical = 9.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
-        Text(text, style = T.btn.copy(color = C.ink), textAlign = TextAlign.Center)
-        if (sub != null) Text(sub, style = T.tiny.copy(color = C.ink.copy(alpha = 0.7f)), textAlign = TextAlign.Center)
+        Text(text, style = T.btn.copy(color = Color(0xFF2A1C0D), shadow = Shadow(Color(0x66FFF0C8), Offset(0f, 1.5f), 0f)), textAlign = TextAlign.Center)
+        if (sub != null) Text(sub, style = T.tiny.copy(color = Color(0xCC2A1C0D)), textAlign = TextAlign.Center)
     }
 }
 
+/** The second button: leather with a brass rule. */
 @Composable
 fun Ghost(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     Box(
         modifier
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .border(1.dp, C.brass.copy(alpha = 0.55f), RoundedCornerShape(14.dp))
+            .heightIn(min = 50.dp)
             .alpha(if (enabled) 1f else 0.4f)
+            .leather(corner = 10.dp)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) { Text(text, style = T.btn.copy(color = C.brassLight), textAlign = TextAlign.Center) }
 }
@@ -129,11 +180,17 @@ fun TopBar(title: String = "", right: @Composable () -> Unit = {}, onBack: () ->
 /** A paper card: ink on cream. */
 @Composable
 fun Paper(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val img = tex("paper")
     Column(
         modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(Brush.verticalGradient(listOf(C.paper, C.paper2)))
-            .padding(18.dp),
+            .clip(RoundedCornerShape(4.dp))
+            .background(C.paper)
+            .texture(img)
+            .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0x22806040))))
+            .border(1.dp, C.paper2, RoundedCornerShape(4.dp))
+            .padding(4.dp)
+            .border(0.7.dp, C.ink2.copy(alpha = 0.35f))
+            .padding(14.dp),
         content = content,
     )
 }
@@ -156,6 +213,8 @@ fun BoxScope.Sheet(open: Boolean, onClose: () -> Unit, content: @Composable Colu
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
                 .background(C.bg2)
+                .texture(tex("leather"), 0.8f)
+                .border(1.dp, C.brass.copy(alpha = 0.5f), RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
                 .clickable(remember { MutableInteractionSource() }, null) {}
                 .navigationBarsPadding()
                 .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 16.dp),
@@ -197,7 +256,7 @@ fun Coin(id: String, earned: Boolean, size: Dp) {
 
 // ——— line icons ———
 
-enum class Ic { BACK, SMOKE, ALCOHOL, ACTIVITY, DIET, WEIGHT, SLEEP, SOCIAL, STRESS, RISK, HABITS, LOG, HEART, CLOSE, INFO, LEFT, RIGHT }
+enum class Ic { GEAR, BACK, SMOKE, ALCOHOL, ACTIVITY, DIET, WEIGHT, SLEEP, SOCIAL, STRESS, RISK, HABITS, LOG, HEART, CLOSE, INFO, LEFT, RIGHT }
 
 fun factorIcon(f: Int) = Ic.entries[Ic.SMOKE.ordinal + f]
 
@@ -219,6 +278,20 @@ private fun DrawScope.drawIcon(ic: Ic, color: Color) {
     fun circle(x: Float, y: Float, r: Float) = drawCircle(color, r * u, Offset(x * u, y * u), style = st)
     when (ic) {
         Ic.BACK -> line(15f, 5f, 8f, 12f, 15f, 19f)
+        Ic.GEAR -> {
+            circle(12f, 12f, 3f)
+            val teeth = Path()
+            for (k in 0 until 16) {
+                val a = Math.PI * 2 * k / 16 - Math.PI / 16
+                val rr = if (k % 2 == 0) 9.2f else 7f
+                val x = (12 + rr * kotlin.math.cos(a)).toFloat() * u; val yy = (12 + rr * kotlin.math.sin(a)).toFloat() * u
+                if (k == 0) teeth.moveTo(x, yy) else teeth.lineTo(x, yy)
+                val a2 = Math.PI * 2 * (k + 1) / 16 - Math.PI / 16
+                teeth.lineTo((12 + rr * kotlin.math.cos(a2)).toFloat() * u, (12 + rr * kotlin.math.sin(a2)).toFloat() * u)
+            }
+            teeth.close()
+            drawPath(teeth, color, style = st)
+        }
         Ic.LEFT -> line(14f, 6f, 8f, 12f, 14f, 18f)
         Ic.RIGHT -> line(10f, 6f, 16f, 12f, 10f, 18f)
         Ic.CLOSE -> { line(6f, 6f, 18f, 18f); line(18f, 6f, 6f, 18f) }

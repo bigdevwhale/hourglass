@@ -1,6 +1,11 @@
 package app.hourglass.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,8 +39,12 @@ fun Home(store: Store) {
         store.shelf.firstOrNull()?.strata?.toList() ?: life?.strata?.toList() ?: List(34) { Life.pre(it) }
     }
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Spacer(Modifier.height(22.dp))
-        Text(tr("Песочные часы", "Hourglass"), style = T.big, textAlign = TextAlign.Center)
+        Box(Modifier.fillMaxWidth()) {
+            Box(Modifier.align(Alignment.TopEnd).size(46.dp).clip(CircleShape).clickable { Ui.go(Screen.Settings) }, contentAlignment = Alignment.Center) {
+                Icon(Ic.GEAR, C.brassLight, 24.dp)
+            }
+            Text(tr("Песочные часы", "Hourglass"), style = T.big, textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.Center).padding(top = 30.dp))
+        }
         Spacer(Modifier.height(6.dp))
         Text(
             tr("Сколько вам отмерено по статистике – и сколько можно выиграть своими решениями",
@@ -44,7 +53,7 @@ fun Home(store: Store) {
         )
         Hourglass(
             top = if (mine != null && me != null) (mine.e - me.age).toFloat() else 46f, strata = if (me != null) List(me.age) { Life.pre(it) } else strata,
-            flowing = true, modifier = Modifier.weight(1f).fillMaxWidth(0.62f).padding(vertical = 14.dp),
+            flowing = true, modifier = Modifier.weight(1f).fillMaxWidth(0.9f).padding(vertical = 8.dp),
         )
         if (mine != null) {
             Text(tr("Ваш прогноз: ", "Your forecast: ") + years(mine.e.toInt()), style = T.small)

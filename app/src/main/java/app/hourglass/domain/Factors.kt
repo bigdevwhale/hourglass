@@ -52,7 +52,8 @@ object F {
             t("Бокал вина, бутылка пива или рюмка – это одна порция.", "A glass of wine, a beer or a shot is one drink."),
             listOf(
                 Level(t("Не пью", "Never"), 1.0),
-                Level(t("Изредка, по праздникам", "Now and then"), 0.97),
+                Level(t("Изредка, по праздникам", "Now and then, on holidays"), 0.97),
+                Level(t("1–2 раза в неделю", "Once or twice a week"), 1.0),
                 Level(t("Порция-две почти каждый день", "One or two most days"), 1.07),
                 Level(t("Часто и помногу", "Often and a lot"), 1.35),
                 Level(t("Каждый день много", "Heavily every day"), 1.9),
@@ -144,5 +145,35 @@ object F {
         if (f == SMOKE) return when (level) { 0, 1, 2 -> 3; else -> 4 }
         return listOf(level + 1, level - 1).filter { it in fa.levels.indices && fa.hr(it) > fa.hr(level) }
             .minByOrNull { fa.hr(it) } ?: level
+    }
+}
+
+/**
+ * Food is asked as a checklist of what you usually eat; the diet level comes from the points:
+ * vegetables, fish, whole grains, nuts and olive oil count for, processed meat, fast food, sweets and soda against.
+ */
+object Food {
+    class Item(val id: String, val label: Txt, val points: Int)
+
+    val items = listOf(
+        Item("veg", t("Овощи и фрукты каждый день", "Vegetables and fruit every day"), 2),
+        Item("fish", t("Рыба раз в неделю и чаще", "Fish once a week or more"), 1),
+        Item("grain", t("Каши и цельнозерновой хлеб", "Porridge and wholegrain bread"), 1),
+        Item("nuts", t("Орехи, фасоль, чечевица", "Nuts, beans, lentils"), 1),
+        Item("oil", t("Оливковое масло", "Olive oil"), 1),
+        Item("meat", t("Колбаса, сосиски, бекон", "Sausages, ham, bacon"), -1),
+        Item("fast", t("Фастфуд раз в неделю и чаще", "Fast food once a week or more"), -2),
+        Item("sweet", t("Сладкое и выпечка каждый день", "Sweets and pastries every day"), -1),
+        Item("soda", t("Сладкая газировка", "Sugary soda"), -1),
+    )
+
+    fun level(picked: Set<String>): Int {
+        val s = items.filter { it.id in picked }.sumOf { it.points }
+        return when {
+            s <= -2 -> 0
+            s <= 1 -> 1
+            s <= 3 -> 2
+            else -> 3
+        }
     }
 }

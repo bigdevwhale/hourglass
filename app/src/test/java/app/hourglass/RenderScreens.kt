@@ -87,6 +87,8 @@ abstract class ScreensBase {
     @Test fun medals() = shot("14-medals") { Ui.screen = Screen.Medals }
     @Test fun presets() = shot("15-presets") { Ui.screen = Screen.Presets }
     @Test fun about() = shot("16-about") { Ui.panel = Panel.ABOUT }
+    @Test fun settings() = shot("17-settings") { Ui.screen = Screen.Settings }
+    @Test fun food() = shot("18-food") { Ui.askFresh(store.me); Ui.step = 6; Ui.food = setOf("veg", "meat", "sweet") }
 }
 
 class RenderScreensRu : ScreensBase() { override val lang = "ru" }

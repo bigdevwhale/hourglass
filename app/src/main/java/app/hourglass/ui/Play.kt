@@ -59,7 +59,7 @@ fun Play(store: Store) {
         if (l.dead && "shelved" !in l.flags) { Ui.go(Screen.End(store.close(l))); return@LaunchedEffect }
         if (!Ui.flowing) return@LaunchedEffect
         while (l.chapterLeft > 0 && !l.dead) {
-            delay(if (Still.on) 0 else 420)
+            delay(if (Still.on) 0L else longArrayOf(800, 420, 160)[store.speed.coerceIn(0, 2)])
             while (Ui.twinNews) delay(100)
             if (l.year()) Ui.twinNews = true
             store.touch()
@@ -111,7 +111,7 @@ fun Play(store: Store) {
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 Hourglass(
                     top = (proj.e - l.age).toFloat().coerceAtLeast(0f), strata = l.strata, flowing = Ui.flowing,
-                    modifier = Modifier.align(Alignment.Center).fillMaxHeight().fillMaxWidth(0.58f).padding(vertical = 10.dp),
+                    modifier = Modifier.align(Alignment.Center).fillMaxHeight().fillMaxWidth(0.72f).padding(vertical = 6.dp),
                 )
                 Column(Modifier.align(Alignment.TopEnd).padding(top = 22.dp), horizontalAlignment = Alignment.End) {
                     Text(tr("осталось", "left"), style = T.tiny)
@@ -171,8 +171,9 @@ private fun EventCard(store: Store, l: Life) {
             val can = c.wp <= l.wp
             Row(
                 Modifier.fillMaxWidth().padding(top = 6.dp).heightIn(min = 46.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .border(1.dp, C.ink2.copy(alpha = 0.45f), RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(C.paper2.copy(alpha = 0.55f))
+                    .border(1.dp, C.ink2.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
                     .alpha(if (can) 1f else 0.45f)
                     .clickable(enabled = can) { l.choose(i); store.touch() }
                     .padding(horizontal = 12.dp, vertical = 9.dp),
@@ -226,7 +227,7 @@ private fun After(l: Life) {
 @Composable
 private fun Flowing(l: Life) {
     Column(
-        Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(6.dp)).background(C.panel.copy(alpha = 0.7f)).padding(18.dp),
+        Modifier.fillMaxWidth().height(150.dp).leather().padding(18.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         if (l.dead) {

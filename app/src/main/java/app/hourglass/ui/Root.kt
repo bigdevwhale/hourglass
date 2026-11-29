@@ -36,6 +36,7 @@ sealed class Screen {
     data object Shelf : Screen()
     data object Medals : Screen()
     data object Presets : Screen()
+    data object Settings : Screen()
 }
 
 enum class Panel { NONE, HABITS, SANDBOX, LEDGER, LOG, ABOUT, SHELVED, MEDAL }
@@ -52,6 +53,7 @@ object Ui {
     var age by mutableIntStateOf(30)
     var cc by mutableStateOf<String?>(null)
     var tgt by mutableStateOf(IntArray(F.n) { -1 })
+    var food by mutableStateOf(emptySet<String>())
     /** Years are running in the game. */
     var flowing by mutableStateOf(false)
     var twinNews by mutableStateOf(false)
@@ -64,10 +66,11 @@ object Ui {
         step = 0
         female = from?.female; age = from?.age ?: 30; cc = from?.cc
         tgt = from?.tgt?.copyOf() ?: IntArray(F.n) { -1 }
+        food = from?.food ?: emptySet()
         go(Screen.Ask)
     }
 
-    fun askedSetup() = Setup(female ?: false, age, cc ?: "RU", tgt.copyOf())
+    fun askedSetup() = Setup(female ?: false, age, cc ?: "RU", tgt.copyOf(), food = food)
 }
 
 @Composable
@@ -94,6 +97,7 @@ fun Root(store: Store) {
                     Screen.Shelf -> ShelfScreen(store)
                     Screen.Medals -> MedalsScreen(store)
                     Screen.Presets -> PresetsScreen(store)
+                    Screen.Settings -> SettingsScreen(store)
                 }
             }
         }
