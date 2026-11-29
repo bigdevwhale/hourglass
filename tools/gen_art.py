@@ -150,6 +150,20 @@ JOBS["tex_paper"] = TEX.format(t="old warm cream paper (around #EFE5D0) with ver
 JOBS["tex_brass"] = TEX.format(t="softly brushed warm antique brass metal with fine horizontal brushing lines and a gentle patina, mid tone around #B8935A, no scratches, no rivets.")
 JOBS["tex_leather"] = TEX.format(t="smooth dark book-binding leather, deep warm brown-black (around #241C17), with a very fine natural grain, evenly lit, very low contrast.")
 
+# The launcher icon: big simple shapes, readable at 48 px; the launcher crops to a circle or squircle,
+# so the hourglass stays inside the middle 60 %.
+ICON = HEAD + """Image: an app icon, square 1:1, the picture fills the whole square edge to edge (no border, no rounded corners, no text, no letters, no numbers).
+Subject: {s}
+Background: {bg}
+Composition: the hourglass is centred, upright, seen straight from the front, and fits inside the middle 60% of the square (generous empty margin all round), so it survives a circular crop.
+Style: a finely painted vintage object with warm believable light from the upper left, like a real antique, not a generated picture; big clear shapes that read at small size; muted, restrained colours; nothing else in the picture, no sparkles, no rays."""
+JOBS["icon_a"] = ICON.format(
+    s="an antique brass hourglass with engraved round caps and two slim twisted brass columns; the top bulb is half full of warm golden sand, a thin stream falls, and the bottom bulb holds a small pile of sand in soft layers of gold, rose and ash grey.",
+    bg="a calm deep walnut-brown to near-black background with a soft warm glow behind the hourglass, as if lit by a desk lamp.")
+JOBS["icon_b"] = ICON.format(
+    s="a simple elegant brass hourglass, bold silhouette, clear glass, golden sand: the top bulb half full, the bottom bulb with a neat pile of sand in three soft colour layers (gold, dusty rose, ash).",
+    bg="a flat deep oxblood-brown background with a very subtle vignette.")
+
 
 def image_of(output):
     m = re.search(r"session id:\s*([0-9a-f-]+)", output)
