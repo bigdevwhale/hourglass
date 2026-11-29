@@ -406,7 +406,7 @@ object Presets {
             true, 19, "KZ", 0, 1, 1, 1, 1, 1, 2, 1, 1),
         p("luca", "Лука", "Luca", "50 лет, Италия. Паста, вино, сигареты и большая семья.", "50, Italy. Pasta, wine, cigarettes and a big family.",
             false, 50, "IT", 3, 3, 1, 3, 2, 2, 2, 1, 1),
-        p("olu", "Олу", "Olu", "28 лет, Нигерия. Спорт, семья и короткая статистика.", "28, Nigeria. Sport, family and short statistics.",
+        p("olu", "Олу", "Olu", "28 лет, Нигерия. Спорт и семья, но в стране живут недолго.", "28, Nigeria. Sport, family and short statistics.",
             false, 28, "NG", 0, 1, 3, 2, 1, 2, 2, 1, 1),
     )
 }

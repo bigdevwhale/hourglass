@@ -66,7 +66,7 @@ fun Verdict(store: Store, v: Screen.Verdict) {
                 Column(Modifier.weight(1f)) {
                     Text(preset?.about?.s(base.female) ?: who(base), style = T.body)
                     if (v.kind == Kind.DAILY) Text(
-                        tr("У всех сегодня одна и та же жизнь и одна судьба. Задача – пережить своего близнеца как можно дальше.",
+                        tr("Сегодня у всех одна и та же жизнь и одна судьба. Задача – прожить дольше своего близнеца, и чем дольше, тем лучше.",
                             "Everyone gets the same life and fate today. The goal: outlive your twin by as much as you can.") +
                             (if (!store.dailyBest.isNaN()) tr(" Ваш лучший результат: ", " Your best: ") + signed(store.dailyBest) else ""),
                         style = T.small,
@@ -88,7 +88,7 @@ fun Verdict(store: Store, v: Screen.Verdict) {
                 Text(yearsWord(proj.e.toInt()) + tr(" – столько в среднем", " – the average"), style = T.h3.copy(color = C.text2))
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    tr("8 из 10 таких людей доживают от ${proj.p10} до ${proj.p90}.", "8 in 10 such people live from ${proj.p10} to ${proj.p90}."),
+                    tr("8 из 10 таких людей проживут от ${proj.p10} до ${proj.p90} лет.", "8 in 10 such people live from ${proj.p10} to ${proj.p90}."),
                     style = T.small,
                 )
                 Spacer(Modifier.height(6.dp))
@@ -110,8 +110,8 @@ fun Verdict(store: Store, v: Screen.Verdict) {
         val live = store.life?.takeIf { !it.dead }
         Btn(
             tr("Прожить эту жизнь", "Live this life"), Modifier.fillMaxWidth(),
-            sub = if (live != null) tr("незаконченная жизнь (${years(live.age)}) уйдёт", "the unfinished life (age ${live.age}) will be dropped") else
-                tr("решения по ходу – и итог в конце", "choices along the way, the result at the end"),
+            sub = if (live != null) tr("начатая жизнь (${years(live.age)}) пропадёт", "the unfinished life (age ${live.age}) will be dropped") else
+                tr("по ходу – решения, в конце – итог", "choices along the way, the result at the end"),
         ) {
             Ui.sandbox = null
             if (v.kind == Kind.DAILY) store.start(base, dailySeed(day), daily = true) else store.start(base)
@@ -143,7 +143,7 @@ fun LedgerLine(f: Int, level: Int, d: Double, female: Boolean) {
         Icon(factorIcon(f), C.text2, 18.dp)
         Spacer(Modifier.width(10.dp))
         Text(F.all[f].levels.getOrNull(level)?.label?.s(female) ?: "", style = T.body, modifier = Modifier.weight(1f), maxLines = 1)
-        Text(signed(d) + " " + yearsOf(d), style = T.bodyM.copy(color = color))
+        Text(if (kotlin.math.abs(d) < 0.05) "±0" else signed(d) + " " + yearsOf(d), style = T.bodyM.copy(color = color))
     }
 }
 

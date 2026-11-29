@@ -92,7 +92,7 @@ object F {
         ),
         Factor(
             "sleep", t("Сон", "Sleep"), t("Сколько вы спите?", "How long do you sleep?"),
-            t("Обычной ночью, без будильника на выходных.", "On an ordinary night."),
+            t("В обычную ночь, не считая выходных.", "On an ordinary night."),
             listOf(
                 Level(t("Меньше 6 часов", "Under 6 hours"), 1.12),
                 Level(t("6–7 часов", "6–7 hours"), 1.03),
@@ -102,7 +102,7 @@ object F {
         ),
         Factor(
             "social", t("Близкие", "People"), t("Сколько у вас близких людей?", "How many close people do you have?"),
-            t("Тех, кому можно позвонить ночью.", "People you could call at night."),
+            t("Тех, кому можно позвонить среди ночи.", "People you could call at night."),
             listOf(
                 Level(t("Почти никого", "Hardly anyone"), 1.3),
                 Level(t("Пара близких", "A couple"), 1.0),
@@ -120,7 +120,7 @@ object F {
         ),
         Factor(
             "risk", t("Риск", "Risk"), t("Как вы относитесь к риску?", "How do you take risks?"),
-            t("За рулём, в спорте, на дороге.", "Driving, sports, on the road."),
+            t("За рулём, в спорте, в развлечениях.", "Driving, sports, on the road."),
             listOf(
                 Level(t("Осторожно", "Carefully"), 0.75),
                 Level(t("Как все", "Like most people"), 1.0),

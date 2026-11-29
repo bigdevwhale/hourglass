@@ -50,7 +50,7 @@ fun ShelfScreen(store: Store) {
             return
         }
         Text(
-            tr("Внизу каждых часов – годы жизни: золотые здоровые, пепельные с риском, розовые счастливые.", "Each hourglass holds the years: golden healthy, ashen risky, rosy happy."),
+            tr("Слои песка – это прожитые годы. Золотые годы были здоровыми, пепельные – с риском, розовые – счастливыми.", "Each hourglass holds the years: golden healthy, ashen risky, rosy happy."),
             style = T.small,
         )
         Spacer(Modifier.height(10.dp))

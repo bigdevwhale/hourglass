@@ -107,16 +107,16 @@ private fun GameHabits(store: Store, l: Life) {
         Text(tr("Силы ", "Will "), style = T.small)
         Dots(l.wp)
     }
-    Text(tr("Шаг к здоровью стоит силу (бросить курить – две). Шаг назад – даром. Тело догоняет решение не сразу.", "A step towards health costs will (quitting smoking, two). A step back is free. The body catches up gradually."), style = T.small)
+    Text(tr("Каждый шаг к здоровью стоит одну силу, отказ от курения – две. Шаг назад ничего не стоит. Тело перестраивается не сразу.", "A step towards health costs will (quitting smoking, two). A step back is free. The body catches up gradually."), style = T.small)
     Spacer(Modifier.height(8.dp))
     for (f in 0 until F.n) HabitRow(f, to[f], l.allowed(f), l.female, to[f] != l.tgt[f]) { v -> to = to.copyOf().also { it[f] = v } }
     Spacer(Modifier.height(8.dp))
     Text(tr("Прогноз: ", "Forecast: ") + fmt1(now) + " → " + fmt1(then) + "  (" + signed(then - now) + ")", style = T.bodyM.copy(color = if (then >= now) C.sage else C.rose))
     Spacer(Modifier.height(10.dp))
     Btn(
-        if (cost == 0) tr("Принять", "Apply") else tr("Принять за ", "Apply for ") + cost + tr(" сил", " will"),
+        if (cost == 0) tr("Принять", "Apply") else tr("Принять за $cost " + app.hourglass.domain.plural(cost.toLong(), "силу", "силы", "сил"), "Apply for $cost will"),
         Modifier.fillMaxWidth(), enabled = cost <= l.wp && !to.contentEquals(l.tgt),
-        sub = if (cost > l.wp) tr("не хватает сил: накопятся к следующей главе", "not enough will: more comes next chapter") else null,
+        sub = if (cost > l.wp) tr("Не хватает сил. Они прибавятся в следующей главе.", "Not enough will: more comes next chapter.") else null,
     ) {
         if (l.applyHabits(to)) { store.touch(); Ui.panel = Panel.NONE }
     }
@@ -126,7 +126,7 @@ private fun GameHabits(store: Store, l: Life) {
 private fun Sandbox(v: Screen.Verdict) {
     val to = Ui.sandbox ?: v.setup.tgt
     Text(tr("Что если…", "What if…"), style = T.title)
-    Text(tr("Меняйте привычки и смотрите на прогноз. Это ничего не сохраняет.", "Change habits and watch the forecast. Nothing is saved."), style = T.small)
+    Text(tr("Меняйте привычки и смотрите, как меняется прогноз. Ваши ответы останутся прежними.", "Change habits and watch the forecast move. Your answers stay as they were."), style = T.small)
     Spacer(Modifier.height(8.dp))
     for (f in 0 until F.n) {
         val lv = if (to[f] < 0) Life.DEFAULT[f] else to[f]
@@ -158,7 +158,7 @@ private fun Ledger(v: Screen.Verdict) {
     for ((f, d) in ledger) LedgerLine(f, tgt[f], d, s.female)
     Spacer(Modifier.height(6.dp))
     Text(
-        tr("Каждая привычка умножает риск умереть в данном возрасте на число из больших исследований. Годы считаются по отношению к среднему человеку и складываются не точно – вместе привычки влияют чуть иначе.",
+        tr("Каждая привычка умножает риск умереть в данном возрасте на число из больших исследований. Годы считаются по сравнению со средним человеком. Сумма сходится не точно: вместе привычки действуют немного иначе.",
             "Each habit multiplies the risk of dying at a given age by a figure from large studies. Years are against an average person and don't add up exactly: together habits act a little differently."),
         style = T.tiny,
     )
@@ -221,7 +221,7 @@ private fun Shelved(store: Store, s: app.hourglass.data.Shelved) {
     Row(Modifier.fillMaxWidth()) {
         MiniStat(fmt1(s.e0), tr("прогноз", "forecast"), Modifier.weight(1f))
         MiniStat("${s.twin.toInt()}", tr("близнец", "twin"), Modifier.weight(1f))
-        MiniStat("${s.healthy}", tr("лет здоровья", "healthy"), Modifier.weight(1f))
+        MiniStat("${s.healthy}", tr("здоровых лет", "healthy"), Modifier.weight(1f))
         MiniStat("${s.joy}", tr("радость", "joy"), Modifier.weight(1f))
     }
     if (s.medals.isNotEmpty()) {

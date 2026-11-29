@@ -62,7 +62,7 @@ fun End(store: Store, s: Screen.End) {
         Row(Modifier.fillMaxWidth()) {
             Stat(fmt1(l.e0), tr("прогноз в начале", "first forecast"), Modifier.weight(1f))
             Stat("${l.twinDeath.toInt()}", tr("близнец", "twin"), Modifier.weight(1f), if (l.deathAge >= l.twinDeath) C.sage else C.rose)
-            Stat("${(l.healthy + l.startAge * 0.98).toInt()}", tr("лет здоровья", "healthy years"), Modifier.weight(1f))
+            Stat("${(l.healthy + l.startAge * 0.98).toInt()}", tr("здоровых лет", "healthy years"), Modifier.weight(1f))
             Stat("${l.joyAvg}", tr("радость", "joy"), Modifier.weight(1f))
         }
         val best = l.best()
@@ -72,7 +72,7 @@ fun End(store: Store, s: Screen.End) {
             Spacer(Modifier.height(4.dp))
             for (e in best) {
                 val ev = Events.of(e.ev)
-                val what = if (ev == null) tr("смена привычек в ${e.age}", "changing habits at ${e.age}")
+                val what = if (ev == null) tr("новые привычки в ${e.age}", "new habits at ${e.age}")
                 else ev.title.s(l.female) + ": " + ev.ch(l).getOrNull(e.ch)?.t?.s(l.female)?.replaceFirstChar { it.lowercase() }
                 Text(gx(what, l.female) + "  " + signed(e.dE), style = T.small.copy(color = C.text), textAlign = TextAlign.Center, maxLines = 1)
             }

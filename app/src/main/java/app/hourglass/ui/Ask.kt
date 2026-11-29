@@ -135,7 +135,7 @@ fun Ask(store: Store) {
                     }
                 }
                 val lv = Food.level(Ui.food)
-                Text(tr("Получается: ", "That makes: ") + F.all[F.DIET].levels[lv].label.s(female), style = T.small.copy(color = C.brassLight))
+                Text(tr("Получается: ", "That makes: ") + F.all[F.DIET].levels[lv].label.s(female).replaceFirstChar { it.lowercase() }, style = T.small.copy(color = C.brassLight))
                 Spacer(Modifier.height(8.dp))
                 Btn(tr("Дальше", "Next"), Modifier.fillMaxWidth()) {
                     Ui.tgt = Ui.tgt.copyOf().also { it[F.DIET] = lv }
