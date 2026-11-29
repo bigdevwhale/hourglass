@@ -76,6 +76,11 @@ abstract class ScreensBase {
         l.choose(0)
         Ui.screen = Screen.Play
     }
+    @Test fun playDog() = shot("19-play-dog") {
+        val l = store.life!!
+        l.pending = "dog"; l.chosen = -1; l.lastOutcome = null
+        Ui.screen = Screen.Play
+    }
     @Test fun habits() = shot("10-habits") { Ui.screen = Screen.Play; Ui.panel = Panel.HABITS }
     @Test fun twin() = shot("11-twin") { Ui.screen = Screen.Play; Ui.twinNews = true }
     @Test fun end() = shot("12-end") {
