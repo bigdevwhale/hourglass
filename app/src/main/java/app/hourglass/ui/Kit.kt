@@ -256,7 +256,7 @@ fun Coin(id: String, earned: Boolean, size: Dp) {
 
 // ——— line icons ———
 
-enum class Ic { GEAR, BACK, SMOKE, ALCOHOL, ACTIVITY, DIET, WEIGHT, SLEEP, SOCIAL, STRESS, RISK, HABITS, LOG, HEART, CLOSE, INFO, LEFT, RIGHT }
+enum class Ic { SUN, SHELF, MEDAL, GEAR, BACK, SMOKE, ALCOHOL, ACTIVITY, DIET, WEIGHT, SLEEP, SOCIAL, STRESS, RISK, HABITS, LOG, HEART, CLOSE, INFO, LEFT, RIGHT }
 
 fun factorIcon(f: Int) = Ic.entries[Ic.SMOKE.ordinal + f]
 
@@ -278,6 +278,12 @@ private fun DrawScope.drawIcon(ic: Ic, color: Color) {
     fun circle(x: Float, y: Float, r: Float) = drawCircle(color, r * u, Offset(x * u, y * u), style = st)
     when (ic) {
         Ic.BACK -> line(15f, 5f, 8f, 12f, 15f, 19f)
+        Ic.SUN -> { circle(12f, 12f, 4f)
+            for (k in 0 until 8) { val a = Math.PI * k / 4; val c = kotlin.math.cos(a).toFloat(); val s = kotlin.math.sin(a).toFloat(); line(12 + 6.5f * c, 12 + 6.5f * s, 12 + 9.5f * c, 12 + 9.5f * s) } }
+        Ic.SHELF -> { line(3f, 20f, 21f, 20f); line(3f, 11f, 21f, 11f)
+            line(6f, 20f, 6f, 13f, 9f, 13f, 9f, 20f); line(11f, 20f, 11f, 14.5f, 13.5f, 14.5f, 13.5f, 20f); line(16f, 20f, 16f, 13f, 19f, 13f, 19f, 20f)
+            line(7f, 11f, 7f, 4f, 10f, 4f, 10f, 11f); line(14f, 11f, 14f, 6f, 17f, 6f, 17f, 11f) }
+        Ic.MEDAL -> { line(8f, 3f, 10.5f, 9.5f); line(16f, 3f, 13.5f, 9.5f); circle(12f, 15f, 5.5f); circle(12f, 15f, 2.5f) }
         Ic.GEAR -> {
             circle(12f, 12f, 3f)
             val teeth = Path()

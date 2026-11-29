@@ -84,7 +84,7 @@ fun Verdict(store: Store, v: Screen.Verdict) {
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(0.5f)) {
                 if (Ui.sandbox != null) Text(tr("ЧТО ЕСЛИ", "WHAT IF"), style = T.caps.copy(color = C.brassLight))
-                Text("${proj.e.toInt()}", style = T.huge)
+                Text("${proj.e.toInt()}", style = T.huge.copy(color = C.sand))
                 Text(yearsWord(proj.e.toInt()) + tr(" – столько в среднем", " – the average"), style = T.h3.copy(color = C.text2))
                 Spacer(Modifier.height(10.dp))
                 Text(
@@ -101,19 +101,12 @@ fun Verdict(store: Store, v: Screen.Verdict) {
             }
         }
 
-        // what it's made of: the biggest few, the rest on tap
-        Row(Modifier.fillMaxWidth().clickable { Ui.panel = Panel.LEDGER }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(tr("Из чего сложилось", "What it's made of"), style = T.caps, modifier = Modifier.weight(1f))
-            Icon(Ic.RIGHT, C.text2, 16.dp)
+        // what it's made of: the three biggest as plain lines, the rest on tap
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { Ui.panel = Panel.LEDGER }.padding(vertical = 4.dp)) {
+            for ((f, d) in ledger.take(3)) LedgerLine(f, tgt[f], d, base.female)
+            Text(tr("Из чего ещё сложилось  ›", "What else it's made of  ›"), style = T.tiny.copy(color = C.brass), modifier = Modifier.padding(top = 4.dp))
         }
-        val top = ledger.take(4)
-        for (rowItems in top.chunked(2)) {
-            Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for ((f, d) in rowItems) Chip(f, tgt[f], d, base.female, Modifier.weight(1f)) { Ui.panel = Panel.LEDGER }
-                if (rowItems.size == 1) Spacer(Modifier.weight(1f))
-            }
-        }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(12.dp))
         val live = store.life?.takeIf { !it.dead }
         Btn(
             tr("Прожить эту жизнь", "Live this life"), Modifier.fillMaxWidth(),
@@ -124,16 +117,15 @@ fun Verdict(store: Store, v: Screen.Verdict) {
             if (v.kind == Kind.DAILY) store.start(base, dailySeed(day), daily = true) else store.start(base)
             Ui.go(Screen.Play)
         }
-        Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Ghost(tr("Что если…", "What if…"), Modifier.weight(1f)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            Link(tr("Что если…", "What if…"), color = C.brassLight) {
                 if (Ui.sandbox == null) Ui.sandbox = base.tgt.copyOf()
                 Ui.panel = Panel.SANDBOX
             }
             when (v.kind) {
-                Kind.MINE -> Ghost(tr("Изменить ответы", "Change answers"), Modifier.weight(1f)) { Ui.askFresh(base) }
-                Kind.PRESET -> Ghost(tr("Другие жизни", "Other lives"), Modifier.weight(1f)) { Ui.go(Screen.Presets) }
-                Kind.DAILY -> Ghost(tr("Домой", "Home"), Modifier.weight(1f)) { Ui.go(Screen.Home) }
+                Kind.MINE -> Link(tr("Изменить ответы", "Change answers"), color = C.brassLight) { Ui.askFresh(base) }
+                Kind.PRESET -> Link(tr("Другие жизни", "Other lives"), color = C.brassLight) { Ui.go(Screen.Presets) }
+                Kind.DAILY -> Link(tr("Домой", "Home"), color = C.brassLight) { Ui.go(Screen.Home) }
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -142,6 +134,18 @@ fun Verdict(store: Store, v: Screen.Verdict) {
 
 /** «Woman, 34, Kazakhstan». */
 fun who(s: Setup) = (if (s.female) tr("Женщина", "Woman") else tr("Мужчина", "Man")) + ", " + years(s.age) + ", " + Countries.of(s.cc).name
+
+/** A plain ledger line: icon, answer, years in colour. */
+@Composable
+fun LedgerLine(f: Int, level: Int, d: Double, female: Boolean) {
+    val color = if (d >= 0.05) C.sage else if (d <= -0.05) C.rose else C.text2
+    Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(factorIcon(f), C.text2, 18.dp)
+        Spacer(Modifier.width(10.dp))
+        Text(F.all[f].levels.getOrNull(level)?.label?.s(female) ?: "", style = T.body, modifier = Modifier.weight(1f), maxLines = 1)
+        Text(signed(d) + " " + yearsOf(d), style = T.bodyM.copy(color = color))
+    }
+}
 
 /** An answer and what it does: «Smoke a pack a day −8,1». */
 @Composable

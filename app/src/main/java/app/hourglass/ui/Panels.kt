@@ -155,7 +155,7 @@ private fun Ledger(v: Screen.Verdict) {
         Text(gx(tr("Средн{ий мужчина|яя женщина} ${years(s.age)}, ", "An average ${if (s.female) "woman" else "man"} of ${s.age}, "), s.female) + Countries.of(s.cc).name, style = T.body, modifier = Modifier.weight(1f))
         Text(fmt1(base), style = T.bodyM)
     }
-    for ((f, d) in ledger) Chip(f, tgt[f], d, s.female, Modifier.fillMaxWidth().padding(bottom = 6.dp))
+    for ((f, d) in ledger) LedgerLine(f, tgt[f], d, s.female)
     Spacer(Modifier.height(6.dp))
     Text(
         tr("Каждая привычка умножает риск умереть в данном возрасте на число из больших исследований. Годы считаются по отношению к среднему человеку и складываются не точно – вместе привычки влияют чуть иначе.",

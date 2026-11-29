@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,66 +79,54 @@ fun Play(store: Store) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             TopBar(
-                title = l.setup.name.ifEmpty { tr("Ваша жизнь", "Your life") },
+                title = years(l.age) + " · ${l.year}",
                 right = {
                     RoundIcon(Ic.LOG) { Ui.panel = Panel.LOG }
                     RoundIcon(Ic.HABITS, enabled = !Ui.flowing && !l.dead) { Ui.panel = Panel.HABITS }
                 },
             ) { Ui.flowing = false; Ui.go(Screen.Home) }
 
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                Column(Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Text("${l.age}", style = T.big)
-                        Text(" " + yearsWord(l.age), style = T.h3.copy(color = C.text2), modifier = Modifier.padding(bottom = 3.dp))
-                    }
-                    Text("${l.year} · ${Countries.of(l.cc).name}", style = T.small.copy(color = C.text))
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(tr("Силы", "Will"), style = T.tiny)
-                    Spacer(Modifier.height(3.dp))
-                    Dots(l.wp)
-                    Spacer(Modifier.height(8.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Ic.HEART, C.rose, 14.dp)
-                        Spacer(Modifier.width(5.dp))
-                        Bar(l.joy, C.rose, Modifier.width(70.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("${l.joy}", style = T.tiny.copy(color = C.text))
-                    }
-                }
+            // the quiet line: who and where, will and joy
+            Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text((l.setup.name.ifEmpty { tr("Вы", "You") }) + " · " + Countries.of(l.cc).name, style = T.tiny, modifier = Modifier.weight(1f))
+                Dots(l.wp, size = 7.dp)
+                Spacer(Modifier.width(14.dp))
+                Icon(Ic.HEART, C.rose, 13.dp)
+                Spacer(Modifier.width(4.dp))
+                Text("${l.joy}", style = T.tiny.copy(color = C.text))
             }
 
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                Hourglass(
-                    top = (proj.e - l.age).toFloat().coerceAtLeast(0f), strata = l.strata, flowing = Ui.flowing,
-                    modifier = Modifier.align(Alignment.Center).fillMaxHeight().fillMaxWidth(0.72f).padding(vertical = 6.dp),
-                )
-                Column(Modifier.align(Alignment.TopEnd).padding(top = 22.dp), horizontalAlignment = Alignment.End) {
-                    Text(tr("осталось", "left"), style = T.tiny)
-                    Text("≈ " + years((proj.e - l.age).toInt().coerceAtLeast(0)), style = T.small.copy(color = C.sand))
-                }
-                Column(Modifier.align(Alignment.BottomEnd).padding(bottom = 22.dp), horizontalAlignment = Alignment.End) {
-                    Text(tr("прожито", "lived"), style = T.tiny)
-                    Text(years(l.age), style = T.small.copy(color = C.text))
-                }
-                Column(Modifier.align(Alignment.TopStart).padding(top = 22.dp)) {
-                    Text(tr("прогноз", "forecast"), style = T.tiny)
-                    Text(fmt1(proj.e), style = T.h3)
+            Hourglass(
+                top = (proj.e - l.age).toFloat().coerceAtLeast(0f), strata = l.strata.toList(), flowing = Ui.flowing,
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = 4.dp),
+            )
+
+            // the one number: the forecast, and the twin beside it in small
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                Text(fmt1(proj.e), style = T.big.copy(color = C.sand))
+                Spacer(Modifier.width(10.dp))
+                Column {
                     val d = proj.e - l.e0
-                    Text(signed(d) + tr(" с начала", " since start"), style = T.tiny.copy(color = if (d >= 0) C.sage else C.rose))
+                    Text(tr("прогноз", "forecast"), style = T.tiny)
+                    Text(signed(d) + tr(" с начала", " since start"), style = T.tiny.copy(color = if (d >= 0.05) C.sage else if (d <= -0.05) C.rose else C.text2))
                 }
-                Column(Modifier.align(Alignment.BottomStart).padding(bottom = 22.dp)) {
+                Spacer(Modifier.width(22.dp))
+                Column {
                     Text(tr("близнец", "twin"), style = T.tiny)
-                    if (l.twinTold) Text(gx(tr("умер{|ла} в ${l.twinDeath.toInt()}", "died at ${l.twinDeath.toInt()}"), l.female), style = T.small.copy(color = C.text2))
-                    else Text(tr("жив, прогноз ", "alive, ") + fmt1(l.e0), style = T.small.copy(color = C.text))
+                    Text(
+                        if (l.twinTold) gx(tr("умер{|ла} в ${l.twinDeath.toInt()}", "died at ${l.twinDeath.toInt()}"), l.female) else fmt1(l.e0),
+                        style = T.tiny.copy(color = C.text),
+                    )
                 }
             }
+            Spacer(Modifier.height(8.dp))
 
-            when {
-                Ui.flowing || l.dead -> Flowing(l)
-                l.pending != null && l.chosen < 0 -> EventCard(store, l)
-                else -> After(l)
+            key(rev) {
+                when {
+                    Ui.flowing || l.dead -> Flowing(l)
+                    l.pending != null && l.chosen < 0 -> EventCard(store, l)
+                    else -> After(l)
+                }
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -188,7 +177,7 @@ private fun EventCard(store: Store, l: Life) {
                 if (c.wp > 0) Dots(c.wp, c.wp, 8.dp, C.brassDeep)
             }
         }
-        if (l.choices().any { it.wp > 0 }) {
+        if (l.log.size < 3 && l.choices().any { it.wp > 0 }) {
             Spacer(Modifier.height(8.dp))
             Text(tr("Точки – сколько сил стоит выбор. Как он скажется на годах, станет видно после.", "Dots are the willpower a choice costs. What it does to your years shows after."), style = T.paperSmall)
         }
@@ -227,7 +216,7 @@ private fun After(l: Life) {
 @Composable
 private fun Flowing(l: Life) {
     Column(
-        Modifier.fillMaxWidth().height(150.dp).leather().padding(18.dp),
+        Modifier.fillMaxWidth().height(130.dp).padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         if (l.dead) {
